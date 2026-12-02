@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>脳汁バズりルーレット!! HYPER DOPAMINE</title>
+<style>
+  :root {
+    --bg-void: #05020c;
+    --bg-panel: rgba(14, 7, 29, 0.88);
+    --neon-pink: #ff1e8a;
+    --neon-cyan: #00f5ff;
+    --neon-yellow: #ffe600;
+    --neon-purple: #b537ff;
+    --neon-green: #00ff88;
+    --text-white: #ffffff;
+    --text-dim: #b8a8d8;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100dvh;
+    background-color: var(--bg-void);
+    color: var(--text-white);
+    font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Segoe UI", system-ui, sans-serif;
+    overflow-x: hidden;
+    touch-action: manipulation;
+  }
+
+  /* スクロールするサイバーネオングリッド背景 */
+  .cyber-grid-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 50% 20%, rgba(255, 30, 138, 0.22), transparent 55%),
+      radial-gradient(circle at 18% 80%, rgba(0, 245, 255, 0.16), transparent 50%),
+      radial-gradient(circle at 82% 75%, rgba(181, 55, 255, 0.18), transparent 50%),
+      linear-gradient(180deg, #070212 0%, #030108 100%);
+    overflow: hidden;
+  }
+
+  .cyber-grid-bg::before {
+    content: "";
+    position: absolute;
+    inset: -100%;
+    background-image:
+      linear-gradient(to right, rgba(0, 245, 255, 0.12) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 30, 138, 0.12) 1px, transparent 1px);
+    background-size: 46px 46px;
+    transform: perspective(500px) rotateX(48deg);
+    animation: gridScroll 5.5s linear infinite;
+  }
+
+  @keyframes gridScroll {
+    0% { transform: perspective(500px) rotateX(48deg) translateY(0); }
+    100% { transform: perspective(500px) rotateX(48deg) translateY(46px); }
+  }
+
+  /* フィーバー時のレインボー＆ネオンフラッシュ */
+  body.fever-mode .cyber-grid-bg::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(125deg,
+      rgba(255, 30, 138, 0.24),
+      rgba(255, 230, 0, 0.22),
+      rgba(0, 245, 255, 0.24),
+      rgba(181, 55, 255, 0.24)
+    );
+    background-size: 300% 300%;
+    animation: rainbowFlash 0.9s ease infinite alternate;
+    pointer-events: none;
+  }
+
+  @keyframes rainbowFlash {
+    0% { background-position: 0% 50%; filter: hue-rotate(0deg); }
+    100% { background-position: 100% 50%; filter: hue-rotate(360deg); }
+  }
+
+  /* 画面シェイク演出 */
+  .shake-micro { animation: shakeMicro 0.12s linear; }
+  .shake-heavy { animation: shakeHeavy 0.28s cubic-bezier(.36,.07,.19,.97); }
+  .shake-rush { animation: shakeRush 0.1s infinite linear; }
+
+  @keyframes shakeMicro {
+    0%, 100% { transform: translate(0, 0); }
+    33% { transform: translate(-3px, 2px); }
+    66% { transform: translate(3px, -2px); }
+  }
+
+  @keyframes shakeHeavy {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    20% { transform: translate(-9px, 4px) rotate(-1deg); }
+    40% { transform: translate(9px, -5px) rotate(1deg); }
+    60% { transform: translate(-7px, -3px) rotate(-0.6deg); }
+    80% { transform: translate(7px, 3px) rotate(0.6deg); }
+  }
+
+  @keyframes shakeRush {
+    0% { transform: translate(-2px, 1px); }
+    50% { transform: translate(2px, -1px); }
+    100% { transform: translate(-1px, -2px); }
+  }
+
+  /* 全画面パーティクルCanvas */
+  #fxCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 25;
+    pointer-events: none;
+  }
+
+  /* 確定演出フラッシュ＆カットインバナー */
+  .screen-flash {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(255, 230, 0, 0.7) 45%, rgba(255, 30, 138, 0.45) 100%);
+  }
+
+  .screen-flash.fire {
+    animation: flashBurst 0.45s ease-out forwards;
+  }
+
+  @keyframes flashBurst {
+    0% { opacity: 0.92; }
+    100% { opacity: 0; }
+  }
+
+  .cutin-banner {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: 34%;
+    z-index: 35;
+    pointer-events: none;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 14px 10px;
+    background: linear-gradient(90deg, transparent, rgba(255, 30, 138, 0.92), rgba(255, 230, 0, 0.96), rgba(0, 245, 255, 0.92), transparent);
+    border-top: 3px solid #ffffff;
+    border-bottom: 3px solid #ffffff;
+    box-shadow: 0 0 40px rgba(255, 230, 0, 0.85);
+  }
+
+  .cutin-banner.show {
+    display: flex;
+    animation: cutinSlam 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes cutinSlam {
+    0% { transform: scaleX(0.15) skewX(-16deg); opacity: 0; }
+    20% { transform: scaleX(1.06) skewX(-12deg); opacity: 1; }
+    80% { transform: scaleX(1) skewX(-8deg); opacity: 1; }
+    100% { transform: scaleX(1.25) skewX(-16deg); opacity: 0; }
+  }
+
+  .cutin-text {
+    font-size: clamp(22px, 6.5vw, 38px);
+    font-weight: 900;
+    color: #080214;
+    text-shadow: 0 0 12px #ffffff, 2px 2px 0 #ffffff;
+    letter-spacing: 0.04em;
+    text-align: center;
+  }
+
+  /* メイン筐体コンテナ */
+  .cabinet-wrap {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: max(10px, env(safe-area-inset-top)) 12px max(26px, env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* トップバー */
+  .top-hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-panel);
+    border: 1.5px solid rgba(0, 245, 255, 0.45);
+    box-shadow: 0 0 18px rgba(0, 245, 255, 0.18);
+    border-radius: 16px;
+    padding: 9px 12px;
+  }
+
+  .game-logo {
+    font-size: clamp(13px, 3.6vw, 16px);
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink), var(--neon-yellow));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.2;
+  }
+
+  .hud-right-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .best-pill {
+    font-size: 11px;
+    font-weight: 900;
+    color: var(--neon-yellow);
+    background: rgba(255, 230, 0, 0.12);
+    border: 1px solid rgba(255, 230, 0, 0.4);
+    border-radius: 999px;
+    padding: 4px 9px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .icon-btn {
+    min-height: 34px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+    font-size: 11.5px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+
+  .icon-btn.off {
+    opacity: 0.5;
+    color: var(--text-dim);
+  }
+
+  /* 残り時間＆脳汁ゲージバー */
+  .timer-card {
+    background: var(--bg-panel);
+    border: 1.5px solid rgba(255, 30, 138, 0.5);
+    border-radius: 16px;
+    padding: 10px 14px;
+    box-shadow: 0 0 22px rgba(255, 30, 138, 0.2);
+  }
+
+  .timer-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .timer-label {
+    font-size: 11.5px;
+    font-weight: 900;
+    color: var(--neon-pink);
+  }
+
+  .timer-num {
+    font-size: clamp(20px, 5.5vw, 26px);
+    font-weight: 900;
+    color: var(--neon-yellow);
+    text-shadow: 0 0 12px rgba(255, 230, 0, 0.6);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .timer-num.urgent {
+    color: #ff3b5c;
+    animation: urgentPulse 0.35s infinite alternate;
+  }
+
+  @keyframes urgentPulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.1); }
+  }
+
+  .gauge-track {
+    width: 100%;
+    height: 10px;
+    background: rgba(255, 255, 255, 0.09);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .gauge-fill.time {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink), var(--neon-yellow));
+    transition: width 0.08s linear;
+  }
+
+  .upgrade-meter-wrap {
+    margin-top: 8px;
+  }
+
+  .upgrade-meter-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10.5px;
+    font-weight: 800;
+    color: var(--neon-cyan);
+    margin-bottom: 3px;
+  }
+
+  .gauge-fill.upg {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--neon-purple), var(--neon-cyan));
